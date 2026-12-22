@@ -191,6 +191,13 @@ impl Session {
         Ok(tree)
     }
 
+    /// Returns the negotiated dialect and whether the session encrypts all messages.
+    pub async fn negotiated(&self) -> crate::Result<(smb_msg::Dialect, bool)> {
+        let state = self.handler.session_state().read().await?;
+        let session = state.session.read().await?;
+        Ok((self.conn_info.negotiation.dialect_rev, session.should_encrypt()?))
+    }
+
     /// Logs off the session.
     ///
     /// Any resources held by the session will be released,
